@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { mensajeDeError } from '../services/api';
 import { ROLES } from '../services/roles';
 import { PATHS } from '../routes/paths';
+import { validarCorreo, validarPassword } from '../services/validaciones';
 
 function Login() {
     const [email, setEmail] = useState('');
@@ -25,17 +26,18 @@ function Login() {
 
         let formularioValido = true;
 
-        // 1. Validaciones básicas (antes de llamar al backend)
-        if (!email.trim()) {
-            setErrorEmail('El correo es obligatorio.');
-            formularioValido = false;
-        } else if (!/\S+@\S+\.\S+/.test(email)) {
-            setErrorEmail('El formato del correo no es válido.');
+        // 1. Validaciones del cliente (antes de llamar al backend):
+        //    correo obligatorio, máximo 100 caracteres y solo de los dominios permitidos;
+        //    contraseña obligatoria de 4 a 10 caracteres.
+        const errorCorreo = validarCorreo(email);
+        if (errorCorreo) {
+            setErrorEmail(errorCorreo);
             formularioValido = false;
         }
 
-        if (!password.trim()) {
-            setErrorPassword('La contraseña es obligatoria.');
+        const errorClave = validarPassword(password);
+        if (errorClave) {
+            setErrorPassword(errorClave);
             formularioValido = false;
         }
 
@@ -95,10 +97,14 @@ function Login() {
                             id="email"
                             name="email"
                             maxLength="100"
+                            autoComplete="email"
+                            placeholder="nombre@gmail.com"
+                            aria-describedby="email-ayuda"
                             className={`form-control bg-dark text-light ${errorEmail ? 'is-invalid' : ''}`}
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={(e) => { setEmail(e.target.value); setErrorEmail(''); }}
                         />
+                        <div id="email-ayuda" className="form-text text-secondary">Correo @duoc.cl, @profesor.duoc.cl o @gmail.com.</div>
                         {errorEmail && <div className="invalid-feedback">{errorEmail}</div>}
                     </div>
 
@@ -108,10 +114,11 @@ function Login() {
                             type="password"
                             id="password"
                             name="password"
-                            maxLength="100"
+                            maxLength="10"
+                            autoComplete="current-password"
                             className={`form-control bg-dark text-light ${errorPassword ? 'is-invalid' : ''}`}
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            onChange={(e) => { setPassword(e.target.value); setErrorPassword(''); }}
                         />
                         {errorPassword && <div className="invalid-feedback">{errorPassword}</div>}
                     </div>

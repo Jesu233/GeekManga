@@ -45,8 +45,8 @@ describe('Login - validaciones del formulario', () => {
 
         await iniciarSesion(user);
 
-        expect(screen.getByText('El correo es obligatorio.')).toBeInTheDocument();
-        expect(screen.getByText('La contraseña es obligatoria.')).toBeInTheDocument();
+        expect(screen.getByText('El correo es obligatorio')).toBeInTheDocument();
+        expect(screen.getByText('La contraseña es obligatoria')).toBeInTheDocument();
         expect(loginMock).not.toHaveBeenCalled();
     });
 
@@ -66,7 +66,27 @@ describe('Login - validaciones del formulario', () => {
 
         await iniciarSesion(user, 'correo-sin-arroba', 'clave123');
 
-        expect(screen.getByText('El formato del correo no es válido.')).toBeInTheDocument();
+        expect(screen.getByText('El formato del correo no es válido')).toBeInTheDocument();
+        expect(loginMock).not.toHaveBeenCalled();
+    });
+
+    it('solo acepta correos @duoc.cl, @profesor.duoc.cl o @gmail.com', async () => {
+        const user = userEvent.setup();
+        renderLogin();
+
+        await iniciarSesion(user, 'ana@hotmail.com', 'clave123');
+
+        expect(screen.getByText(/solo se aceptan correos @duoc\.cl/i)).toBeInTheDocument();
+        expect(loginMock).not.toHaveBeenCalled();
+    });
+
+    it('exige una contraseña de 4 a 10 caracteres', async () => {
+        const user = userEvent.setup();
+        renderLogin();
+
+        await iniciarSesion(user, 'ana@duoc.cl', 'abc');
+
+        expect(screen.getByText('La contraseña debe tener entre 4 y 10 caracteres')).toBeInTheDocument();
         expect(loginMock).not.toHaveBeenCalled();
     });
 });
@@ -77,9 +97,9 @@ describe('Login - conexión con el backend', () => {
         loginMock.mockResolvedValue({ nombre: 'Ana', rol: 'USER' });
         renderLogin();
 
-        await iniciarSesion(user, '  Ana@Correo.CL ', 'clave123');
+        await iniciarSesion(user, '  Ana@Gmail.COM ', 'clave123');
 
-        expect(loginMock).toHaveBeenCalledWith('ana@correo.cl', 'clave123');
+        expect(loginMock).toHaveBeenCalledWith('ana@gmail.com', 'clave123');
     });
 
     it('redirige al Home a un cliente (USER)', async () => {
@@ -87,7 +107,7 @@ describe('Login - conexión con el backend', () => {
         loginMock.mockResolvedValue({ nombre: 'Ana', rol: 'USER' });
         renderLogin();
 
-        await iniciarSesion(user, 'ana@correo.cl', 'clave123');
+        await iniciarSesion(user, 'ana@gmail.com', 'clave123');
 
         expect(navigateMock).toHaveBeenCalledWith('/');
     });
@@ -107,7 +127,7 @@ describe('Login - conexión con el backend', () => {
         loginMock.mockResolvedValue({ nombre: 'Ana', rol: 'USER' });
         renderLogin({ desde: '/pago' });
 
-        await iniciarSesion(user, 'ana@correo.cl', 'clave123');
+        await iniciarSesion(user, 'ana@gmail.com', 'clave123');
 
         expect(navigateMock).toHaveBeenCalledWith('/pago', { replace: true });
     });
@@ -117,7 +137,7 @@ describe('Login - conexión con el backend', () => {
         loginMock.mockRejectedValue({ response: { status: 401, data: {} } });
         renderLogin();
 
-        await iniciarSesion(user, 'ana@correo.cl', 'mala');
+        await iniciarSesion(user, 'ana@gmail.com', 'mala');
 
         expect(await screen.findByRole('alert')).toHaveTextContent('Correo o contraseña incorrectos.');
         expect(navigateMock).not.toHaveBeenCalled();
@@ -128,7 +148,7 @@ describe('Login - conexión con el backend', () => {
         loginMock.mockRejectedValue(new Error('Network Error'));
         renderLogin();
 
-        await iniciarSesion(user, 'ana@correo.cl', 'clave123');
+        await iniciarSesion(user, 'ana@gmail.com', 'clave123');
 
         expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo conectar con el servidor');
     });

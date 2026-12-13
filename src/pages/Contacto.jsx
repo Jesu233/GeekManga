@@ -1,64 +1,44 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { PATHS } from '../routes/paths'; // Ajusta la ruta según tus carpetas
+import { PATHS } from '../routes/paths';
+import { validarContacto } from '../services/validaciones';
+
+const FORM_VACIO = { nombre: '', email: '', comentario: '' };
 
 function Contacto() {
-    // 1. Estados para controlar los campos del formulario
-    const [formData, setFormData] = useState({
-        nombre: '',
-        email: '',
-        comentario: ''
-    });
+    // Estados para los campos, sus errores y el mensaje general
+    const [formData, setFormData] = useState(FORM_VACIO);
+    const [errores, setErrores] = useState({});
+    const [alerta, setAlerta] = useState(null);
 
-    // Estado para controlar la alerta (mensaje de éxito o error)
-    const [alerta, setAlerta] = useState({
-        mostrar: false,
-        texto: '',
-        tipo: '' // puede ser 'alert-success' o 'alert-danger'
-    });
-
-    // 2. Función para actualizar el estado cuando el usuario escribe
+    // Actualiza el campo y quita su error mientras el usuario corrige
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setFormData({
-            ...formData,
-            [name]: value
-        });
+        setFormData({ ...formData, [name]: value });
+        if (errores[name]) setErrores({ ...errores, [name]: null });
     };
 
-    // 3. Función para manejar el envío del formulario
     const handleSubmit = (e) => {
         e.preventDefault(); // Evita que la página se recargue
 
-        // Validación simple (puedes expandirla según lo que te pidan en Duoc)
-        if (!formData.nombre.trim() || !formData.comentario.trim()) {
-            setAlerta({
-                mostrar: true,
-                texto: 'Por favor, rellena los campos obligatorios.',
-                tipo: 'alert-danger'
-            });
+        const nuevosErrores = validarContacto(formData);
+        setErrores(nuevosErrores);
+        if (Object.keys(nuevosErrores).length) {
+            setAlerta({ tipo: 'alert-danger', texto: 'Revisa los campos marcados en rojo.' });
             return;
         }
 
-        // Aquí iría tu lógica de envío (ej. llamada a una API o backend)
-        console.log('Datos enviados:', formData);
-
-        // Mostrar mensaje de éxito
-        setAlerta({
-            mostrar: true,
-            texto: '¡Mensaje enviado con éxito! Te responderemos a la brevedad.',
-            tipo: 'alert-success'
-        });
-
-        // Limpiar el formulario
-        setFormData({ nombre: '', email: '', comentario: '' });
+        // El mensaje queda validado; la tienda no guarda los mensajes en el backend (ver ERS, alcance).
+        setAlerta({ tipo: 'alert-success', texto: '¡Mensaje enviado con éxito! Te responderemos a la brevedad.' });
+        setFormData(FORM_VACIO);
     };
+
+    const clase = (name) => `form-control bg-dark text-light ${errores[name] ? 'is-invalid' : ''}`;
 
     return (
         <main className="container my-5">
             <nav aria-label="breadcrumb">
                 <ol className="breadcrumb">
-                    {/* Centralizado con PATHS */}
                     <li className="breadcrumb-item"><Link to={PATHS.HOME}>Home</Link></li>
                     <li className="breadcrumb-item active">Contacto</li>
                 </ol>
@@ -69,60 +49,68 @@ function Contacto() {
                 ¿Tienes dudas, sugerencias o algún problema con tu pedido? Escríbenos y te responderemos a la brevedad.
             </p>
 
-            {/* Evento onSubmit conectado a React */}
-            <form 
-                id="formContacto" 
+            <form
+                id="formContacto"
                 onSubmit={handleSubmit}
-                className="bg-dark p-4 my-4 rounded shadow-sm mx-auto border border-secondary" 
+                noValidate
+                className="bg-dark p-4 my-4 rounded shadow-sm mx-auto border border-secondary"
                 style={{ maxWidth: '720px' }}
             >
-                {/* Alerta condicional de React reemplazando el d-none de Bootstrap */}
-                {alerta.mostrar && (
-                    <div className={`alert ${alerta.tipo}`} role="alert">
+                {alerta && (
+                    <div className={`alert ${alerta.tipo}`} role={alerta.tipo === 'alert-danger' ? 'alert' : 'status'}>
                         {alerta.texto}
                     </div>
                 )}
 
                 <div className="mb-3">
-                    {/* 'for' cambiado por 'htmlFor' */}
                     <label htmlFor="nombre" className="form-label text-light">Nombre completo</label>
-                    <input 
-                        type="text" 
-                        id="nombre" 
-                        name="nombre" 
+                    <input
+                        type="text"
+                        id="nombre"
+                        name="nombre"
                         maxLength="100"
-                        className="form-control bg-dark text-light" 
+                        autoComplete="name"
+                        className={clase('nombre')}
                         value={formData.nombre}
                         onChange={handleChange}
-                        required 
                     />
+                    {errores.nombre && <div className="invalid-feedback">{errores.nombre}</div>}
                 </div>
 
                 <div className="mb-3">
                     <label htmlFor="email" className="form-label text-light">Correo (opcional)</label>
-                    <input 
-                        type="email" 
-                        id="email" 
-                        name="email" 
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
                         maxLength="100"
-                        className="form-control bg-dark text-light"
+                        autoComplete="email"
+                        placeholder="nombre@gmail.com"
+                        aria-describedby="email-ayuda"
+                        className={clase('email')}
                         value={formData.email}
                         onChange={handleChange}
                     />
+                    <div id="email-ayuda" className="form-text text-secondary">Correo @duoc.cl, @profesor.duoc.cl o @gmail.com.</div>
+                    {errores.email && <div className="invalid-feedback">{errores.email}</div>}
                 </div>
 
                 <div className="mb-3">
                     <label htmlFor="comentario" className="form-label text-light">Mensaje</label>
-                    <textarea 
-                        id="comentario" 
-                        name="comentario" 
-                        maxLength="500" 
+                    <textarea
+                        id="comentario"
+                        name="comentario"
+                        maxLength="500"
                         rows="4"
-                        className="form-control bg-dark text-light" 
+                        aria-describedby="comentario-contador"
+                        className={clase('comentario')}
                         value={formData.comentario}
                         onChange={handleChange}
-                        required
                     ></textarea>
+                    <div id="comentario-contador" className="form-text text-secondary text-end">
+                        {formData.comentario.length}/500 caracteres
+                    </div>
+                    {errores.comentario && <div className="invalid-feedback d-block">{errores.comentario}</div>}
                 </div>
 
                 <button id="btnEnviarContacto" type="submit" className="btn btn-warning btn-lg w-100">

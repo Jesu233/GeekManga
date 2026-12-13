@@ -34,7 +34,8 @@ const renderPago = () =>
 const completarEnvio = async (user) => {
     await user.type(screen.getByLabelText('Apellidos*'), 'Pérez');
     await user.type(screen.getByLabelText('Calle*'), 'Av. Siempre Viva 742');
-    await user.type(screen.getByLabelText('Comuna*'), 'Santiago');
+    await user.selectOptions(screen.getByLabelText('Región*'), 'Región Metropolitana de Santiago');
+    await user.selectOptions(screen.getByLabelText('Comuna*'), 'Santiago');
     await user.click(screen.getByRole('button', { name: /pagar ahora/i }));
 };
 

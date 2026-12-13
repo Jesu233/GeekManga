@@ -7,6 +7,8 @@ import { crearBoleta } from '../services/boletaService';
 import { mensajeDeError } from '../services/api';
 import { formatoPrecio, imagenProducto } from '../services/formato';
 import { PATHS } from '../routes/paths';
+import { validarCorreo } from '../services/validaciones';
+import { REGIONES, comunasDe } from '../data/regiones';
 
 function Pago() {
     const { carrito, precioTotal, vaciarCarrito } = useCarrito();
@@ -54,10 +56,10 @@ function Pago() {
         if (!formData.apellido.trim()) nuevosErrores.apellido = 'El apellido es obligatorio';
         if (!formData.correo.trim()) nuevosErrores.correo = 'El correo es obligatorio';
         if (!formData.calle.trim()) nuevosErrores.calle = 'La calle es obligatoria';
+        if (!formData.region) nuevosErrores.region = 'Selecciona una región';
         if (!formData.comuna.trim()) nuevosErrores.comuna = 'La comuna es obligatoria';
-        if (formData.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.correo)) {
-            nuevosErrores.correo = 'Correo inválido';
-        }
+        const errorCorreo = validarCorreo(formData.correo);
+        if (errorCorreo) nuevosErrores.correo = errorCorreo;
         setErrores(nuevosErrores);
         return Object.keys(nuevosErrores).length === 0;
     };
@@ -208,26 +210,32 @@ function Pago() {
                                 <select
                                     id="region"
                                     name="region"
-                                    className="form-select"
+                                    className={`form-select ${errores.region ? 'is-invalid' : ''}`}
                                     value={formData.region}
-                                    onChange={handleChange}
+                                    onChange={(e) => {
+                                        // al cambiar la región se limpia la comuna (cada región tiene sus comunas)
+                                        setFormData({ ...formData, region: e.target.value, comuna: '' });
+                                        setErrores({ ...errores, region: null, comuna: null });
+                                    }}
                                 >
-                                    <option>Región Metropolitana de Santiago</option>
-                                    <option>Región de Valparaíso</option>
-                                    <option>Región del Biobío</option>
-                                    <option>Región de La Araucanía</option>
+                                    <option value="">Selecciona una región</option>
+                                    {REGIONES.map((r) => <option key={r.nombre} value={r.nombre}>{r.nombre}</option>)}
                                 </select>
+                                {errores.region && <div className="invalid-feedback">{errores.region}</div>}
                             </div>
                             <div className="col-md-6">
                                 <label htmlFor="comuna" className="form-label">Comuna*</label>
-                                <input
+                                <select
                                     id="comuna"
-                                    type="text"
                                     name="comuna"
-                                    className={`form-control ${errores.comuna ? 'is-invalid' : ''}`}
+                                    className={`form-select ${errores.comuna ? 'is-invalid' : ''}`}
                                     value={formData.comuna}
                                     onChange={handleChange}
-                                />
+                                    disabled={!formData.region}
+                                >
+                                    <option value="">Selecciona una comuna</option>
+                                    {comunasDe(formData.region).map((c) => <option key={c} value={c}>{c}</option>)}
+                                </select>
                                 {errores.comuna && <div className="invalid-feedback">{errores.comuna}</div>}
                             </div>
                             <div className="col-12">

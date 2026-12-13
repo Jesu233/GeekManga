@@ -8,6 +8,8 @@ import { listarUsuarios, crearUsuario, actualizarUsuario, eliminarUsuario } from
 import { erroresDeCampos, mensajeDeError } from '../services/api';
 import { NOMBRE_ROL, ROLES } from '../services/roles';
 import { PATHS } from '../routes/paths';
+import { validarUsuario } from '../services/validaciones';
+import SelectorRegionComuna from '../components/SelectorRegionComuna';
 
 const FORM_VACIO = {
     usuarioId: null,
@@ -15,6 +17,10 @@ const FORM_VACIO = {
     apellidos: '',
     run: '',
     correo: '',
+    fechaNacimiento: '',
+    region: '',
+    comuna: '',
+    direccion: '',
     password: '',
     tipoUsuario: ROLES.USER,
 };
@@ -33,19 +39,17 @@ function AdminUsuarios() {
 
     const editando = formData.usuarioId !== null;
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData({ ...formData, [name]: value });
-        if (errores[name]) setErrores({ ...errores, [name]: null });
+    const actualizar = (cambios) => {
+        setFormData((actual) => ({ ...actual, ...cambios }));
+        const limpios = Object.fromEntries(Object.keys(cambios).map((k) => [k, null]));
+        setErrores((actuales) => ({ ...actuales, ...limpios }));
     };
 
+    const handleChange = (e) => actualizar({ [e.target.name]: e.target.value });
+
+    // Mismas reglas del cliente que el registro; al editar, la contraseña es opcional
     const validar = () => {
-        const e = {};
-        if (!formData.nombre.trim()) e.nombre = 'El nombre es obligatorio';
-        if (!/^\d{7,8}-[\dkK]$/.test(formData.run.trim())) e.run = 'RUN sin puntos y con guion (12345678-9)';
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.correo.trim())) e.correo = 'Correo inválido';
-        if (!editando && formData.password.length < 4) e.password = 'Mínimo 4 caracteres';
-        if (editando && formData.password && formData.password.length < 4) e.password = 'Mínimo 4 caracteres';
+        const e = validarUsuario(formData, { passwordObligatoria: !editando });
         setErrores(e);
         return Object.keys(e).length === 0;
     };
@@ -63,8 +67,12 @@ function AdminUsuarios() {
         const datos = {
             nombre: formData.nombre.trim(),
             apellidos: formData.apellidos.trim(),
-            run: formData.run.trim(),
+            run: formData.run.trim().toUpperCase(),
             correo: formData.correo.trim().toLowerCase(),
+            fechaNacimiento: formData.fechaNacimiento || null,
+            region: formData.region,
+            comuna: formData.comuna,
+            direccion: formData.direccion.trim(),
             password: formData.password || null,
             tipoUsuario: formData.tipoUsuario,
         };
@@ -95,6 +103,10 @@ function AdminUsuarios() {
             apellidos: u.apellidos ?? '',
             run: u.run ?? '',
             correo: u.correo ?? '',
+            fechaNacimiento: u.fechaNacimiento ?? '',
+            region: u.region ?? '',
+            comuna: u.comuna ?? '',
+            direccion: u.direccion ?? '',
             password: '',
             tipoUsuario: u.tipoUsuario ?? ROLES.USER,
         });
@@ -114,7 +126,7 @@ function AdminUsuarios() {
     };
 
     const input = (name, label, type = 'text', extra = {}) => (
-        <div className="mb-3">
+        <div className={extra.col ?? 'mb-3'}>
             <label htmlFor={`usuario-${name}`} className="form-label text-light">{label}</label>
             <input
                 id={`usuario-${name}`}
@@ -123,8 +135,11 @@ function AdminUsuarios() {
                 className={`form-control bg-dark text-light ${errores[name] ? 'is-invalid' : ''}`}
                 value={formData[name]}
                 onChange={handleChange}
-                {...extra}
+                maxLength={extra.maxLength}
+                placeholder={extra.placeholder}
+                autoComplete={extra.autoComplete}
             />
+            {extra.ayuda && <div className="form-text text-secondary">{extra.ayuda}</div>}
             {errores[name] && <div className="invalid-feedback">{errores[name]}</div>}
         </div>
     );
@@ -154,11 +169,26 @@ function AdminUsuarios() {
                         <div className="col-lg-5">
                             <form onSubmit={handleSubmit} noValidate className="bg-dark p-4 rounded shadow-sm border border-secondary">
                                 <h5 className="text-warning mb-3">{editando ? 'Editar usuario' : 'Nuevo usuario'}</h5>
-                                {input('nombre', 'Nombre', 'text', { maxLength: 25 })}
-                                {input('apellidos', 'Apellidos', 'text', { maxLength: 30 })}
-                                {input('run', 'RUN', 'text', { maxLength: 10, placeholder: '12345678-9' })}
-                                {input('correo', 'Correo', 'email', { maxLength: 100 })}
-                                {input('password', editando ? 'Contraseña (dejar vacía para no cambiarla)' : 'Contraseña', 'password')}
+                                <div className="row">
+                                    {input('nombre', 'Nombre', 'text', { col: 'col-md-6 mb-3', maxLength: 50 })}
+                                    {input('apellidos', 'Apellidos', 'text', { col: 'col-md-6 mb-3', maxLength: 100 })}
+                                </div>
+                                <div className="row">
+                                    {input('run', 'RUN', 'text', { col: 'col-md-6 mb-3', maxLength: 9, placeholder: '123456785', ayuda: 'Sin puntos ni guion.' })}
+                                    {input('fechaNacimiento', 'Fecha de nacimiento (opcional)', 'date', { col: 'col-md-6 mb-3' })}
+                                </div>
+                                {input('correo', 'Correo', 'email', { maxLength: 100, ayuda: 'Solo @duoc.cl, @profesor.duoc.cl o @gmail.com.' })}
+                                <SelectorRegionComuna
+                                    region={formData.region}
+                                    comuna={formData.comuna}
+                                    onChange={actualizar}
+                                    errores={errores}
+                                    prefijo="usuario"
+                                    claseCampo="bg-dark text-light"
+                                    claseEtiqueta="text-light"
+                                />
+                                {input('direccion', 'Dirección', 'text', { maxLength: 300 })}
+                                {input('password', editando ? 'Contraseña (dejar vacía para no cambiarla)' : 'Contraseña', 'password', { maxLength: 10, autoComplete: 'new-password', ayuda: 'Entre 4 y 10 caracteres.' })}
 
                                 <div className="mb-3">
                                     <label htmlFor="usuario-tipoUsuario" className="form-label text-light">Tipo de usuario</label>
