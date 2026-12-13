@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import EncabezadoAdmin from '../components/EncabezadoAdmin';
 import EstadoCarga from '../components/EstadoCarga';
@@ -6,11 +6,12 @@ import { useApi } from '../hooks/useApi';
 import { useAuth } from '../context/AuthContext';
 import { listarProductos, eliminarProducto } from '../services/productoService';
 import { mensajeDeError } from '../services/api';
-import { formatoPrecio, imagenProducto, nombreCategoria, precioVigente } from '../services/formato';
+import { formatoPrecio, imagenProducto, nombreCategoria, precioVigente, enStockCritico } from '../services/formato';
 import { ROLES } from '../services/roles';
 import { PATHS } from '../routes/paths';
 
-// ADMIN y VENDEDOR pueden ver el listado; solo ADMIN ve los botones para editar y eliminar
+// ADMIN y VENDEDOR pueden ver el listado y el detalle de cada producto;
+// solo ADMIN ve los botones para editar y eliminar
 function AdminListadoProductos() {
     const { tieneRol } = useAuth();
     const esAdmin = tieneRol(ROLES.ADMIN);
@@ -18,6 +19,7 @@ function AdminListadoProductos() {
 
     const { datos: productos, cargando, error, recargar } = useApi(listarProductos);
     const [mensaje, setMensaje] = useState(location.state?.mensaje ? { tipo: 'success', texto: location.state.mensaje } : null);
+    const [abierto, setAbierto] = useState(null); // id del producto con el detalle desplegado
 
     const handleEliminar = async (prod) => {
         if (!window.confirm(`¿Seguro que quieres eliminar "${prod.producto}"?`)) return;
@@ -69,14 +71,16 @@ function AdminListadoProductos() {
                                         <th>Categoría</th>
                                         <th>Precio</th>
                                         <th>Stock</th>
-                                        {esAdmin && <th>Acciones</th>}
+                                        <th>Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {productos.map((prod) => {
-                                        const stockBajo = prod.stock <= prod.stockCritico;
+                                        const stockBajo = enStockCritico(prod);
+                                        const verDetalle = abierto === prod.id;
                                         return (
-                                            <tr key={prod.id}>
+                                            <Fragment key={prod.id}>
+                                            <tr>
                                                 <td>
                                                     <img src={imagenProducto(prod)} alt={prod.producto} style={{ width: '50px', height: '50px', objectFit: 'cover', borderRadius: '5px' }} />
                                                 </td>
@@ -95,15 +99,49 @@ function AdminListadoProductos() {
                                                         {prod.stock}
                                                     </span>
                                                 </td>
-                                                {esAdmin && (
-                                                    <td>
-                                                        <div className="d-flex gap-2">
-                                                            <Link to={PATHS.ADMIN_EDITAR_PRODUCTO(prod.id)} className="btn btn-warning btn-sm">Editar</Link>
-                                                            <button onClick={() => handleEliminar(prod)} className="btn btn-danger btn-sm">Eliminar</button>
+                                                <td>
+                                                    <div className="d-flex gap-2">
+                                                        <button
+                                                            onClick={() => setAbierto(verDetalle ? null : prod.id)}
+                                                            className="btn btn-outline-light btn-sm"
+                                                            aria-expanded={verDetalle}
+                                                        >
+                                                            {verDetalle ? 'Ocultar' : 'Ver detalle'}
+                                                        </button>
+                                                        {esAdmin && (
+                                                            <>
+                                                                <Link to={PATHS.ADMIN_EDITAR_PRODUCTO(prod.id)} className="btn btn-warning btn-sm">Editar</Link>
+                                                                <button onClick={() => handleEliminar(prod)} className="btn btn-danger btn-sm">Eliminar</button>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {verDetalle && (
+                                                <tr>
+                                                    <td colSpan={7}>
+                                                        <div className="row g-3 p-2" aria-label={`Detalle de ${prod.producto}`}>
+                                                            <div className="col-md-2 text-center">
+                                                                <img src={imagenProducto(prod)} alt={prod.producto} className="img-fluid rounded" style={{ maxHeight: '140px' }} />
+                                                            </div>
+                                                            <div className="col-md-10">
+                                                                <h5 className="text-warning mb-2">{prod.producto}</h5>
+                                                                <p className="mb-2">{prod.descripcion || 'Sin descripción.'}</p>
+                                                                <dl className="row small mb-0">
+                                                                    <dt className="col-sm-3">Código</dt><dd className="col-sm-9">{prod.codigo}</dd>
+                                                                    <dt className="col-sm-3">Marca</dt><dd className="col-sm-9">{prod.marca}</dd>
+                                                                    <dt className="col-sm-3">Categoría</dt><dd className="col-sm-9">{nombreCategoria(prod)}</dd>
+                                                                    <dt className="col-sm-3">Precio normal</dt><dd className="col-sm-9">{formatoPrecio(prod.precio)}</dd>
+                                                                    <dt className="col-sm-3">Precio de oferta</dt><dd className="col-sm-9">{prod.oferta ? formatoPrecio(prod.precioOferta) : 'Sin oferta'}</dd>
+                                                                    <dt className="col-sm-3">Stock / stock crítico</dt>
+                                                                    <dd className="col-sm-9">{prod.stock} / {prod.stockCritico ?? 'no definido'}</dd>
+                                                                </dl>
+                                                            </div>
                                                         </div>
                                                     </td>
-                                                )}
-                                            </tr>
+                                                </tr>
+                                            )}
+                                            </Fragment>
                                         );
                                     })}
                                 </tbody>

@@ -20,3 +20,7 @@ export const formatoFecha = (fechaIso) => {
     const fecha = new Date(fechaIso);
     return fecha.toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
 };
+
+/** Alerta de stock crítico: solo si el producto tiene stock crítico definido (es opcional). */
+export const enStockCritico = (producto) =>
+    producto?.stockCritico !== null && producto?.stockCritico !== undefined && producto.stock <= producto.stockCritico;

@@ -1,5 +1,6 @@
 // Conversión y validación entre el formulario de producto y el JSON del backend
 import { IMAGEN_POR_DEFECTO } from './formato';
+import { validarEnteroNoNegativo, validarTexto } from './validaciones';
 
 // Imágenes disponibles en /public/images
 export const IMAGENES_DISPONIBLES = [
@@ -48,7 +49,7 @@ export const formularioAProducto = (f) => ({
     precio: Number(f.precio),
     marca: f.marca.trim(),
     stock: Number(f.stock),
-    stockCritico: Number(f.stockCritico),
+    stockCritico: f.stockCritico === '' ? null : Number(f.stockCritico),
     oferta: f.oferta,
     precioOferta: f.oferta && f.precioOferta !== '' ? Number(f.precioOferta) : null,
     descripcion: f.descripcion.trim() || null,
@@ -56,22 +57,25 @@ export const formularioAProducto = (f) => ({
     categoria: { categoriaId: Number(f.categoriaId) },
 });
 
-/** Mismas reglas que valida el backend, para avisar antes de enviar */
+/**
+ * Reglas del cliente (Anexo 1), las mismas que valida el backend, para avisar antes de enviar.
+ * El precio es un entero porque los pesos chilenos (CLP) no usan decimales.
+ */
 export const validarProducto = (f) => {
-    const e = {};
-    if (!f.codigo.trim()) e.codigo = 'El código es obligatorio';
-    if (f.producto.trim().length < 2) e.producto = 'El nombre debe tener al menos 2 caracteres';
-    if (f.producto.trim().length > 50) e.producto = 'El nombre no puede superar 50 caracteres';
-    if (!f.marca.trim()) e.marca = 'La marca es obligatoria';
-    if (f.precio === '' || Number(f.precio) < 0) e.precio = 'Ingresa un precio válido';
-    if (f.stock === '' || Number(f.stock) < 0) e.stock = 'Ingresa un stock válido';
-    if (f.stockCritico === '' || Number(f.stockCritico) < 0) e.stockCritico = 'Ingresa un stock crítico válido';
-    if (!f.categoriaId) e.categoria = 'Selecciona una categoría';
-    if (f.descripcion.length > 300) e.descripcion = 'Máximo 300 caracteres';
-    if (f.urlFoto.length > 255) e.urlFoto = 'La ruta de la imagen es demasiado larga';
+    const errores = {
+        codigo: validarTexto(f.codigo, { campo: 'Código', obligatorio: true, min: 3, max: 50 }),
+        producto: validarTexto(f.producto, { campo: 'Nombre', obligatorio: true, max: 100 }),
+        marca: validarTexto(f.marca, { campo: 'Marca', obligatorio: true, max: 100 }),
+        precio: validarEnteroNoNegativo(f.precio, { campo: 'Precio' }),
+        stock: validarEnteroNoNegativo(f.stock, { campo: 'Stock' }),
+        stockCritico: validarEnteroNoNegativo(f.stockCritico, { campo: 'Stock crítico', obligatorio: false }),
+        categoria: f.categoriaId ? null : 'Selecciona una categoría',
+        descripcion: validarTexto(f.descripcion, { campo: 'Descripción', max: 500 }),
+        urlFoto: f.urlFoto.length > 255 ? 'La ruta de la imagen es demasiado larga' : null,
+    };
     if (f.oferta) {
-        if (f.precioOferta === '') e.precioOferta = 'Ingresa el precio de oferta';
-        else if (Number(f.precioOferta) >= Number(f.precio)) e.precioOferta = 'Debe ser menor al precio normal';
+        if (f.precioOferta === '') errores.precioOferta = 'Ingresa el precio de oferta';
+        else if (Number(f.precioOferta) >= Number(f.precio)) errores.precioOferta = 'Debe ser menor al precio normal';
     }
-    return e;
+    return Object.fromEntries(Object.entries(errores).filter(([, mensaje]) => mensaje));
 };

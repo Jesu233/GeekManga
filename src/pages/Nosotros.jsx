@@ -45,6 +45,23 @@ function Nosotros() {
                 </div>
             </section>
 
+            <section className="mb-5">
+                <h2 className="text-center mb-4">Lo que nos inspira</h2>
+                <div className="mx-auto" style={{ maxWidth: '800px' }}>
+                    {/* Video embebido de YouTube; ratio de Bootstrap lo mantiene en 16:9 en cualquier pantalla */}
+                    <div className="ratio ratio-16x9 shadow rounded overflow-hidden">
+                        <iframe
+                            src="https://www.youtube.com/embed/zVgKnfN9i34"
+                            title="Naruto Shippuden Opening 16 | Silhouette by KANA-BOON"
+                            loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerPolicy="strict-origin-when-cross-origin"
+                            allowFullScreen
+                        ></iframe>
+                    </div>
+                </div>
+            </section>
+
             <section>
                 <h2 className="text-center mb-4">El equipo de desarrollo</h2>
                 <p className="text-center text-muted mb-4">
@@ -54,23 +71,23 @@ function Nosotros() {
                 <div className="row row-cols-1 row-cols-md-3 g-4">
                     <div className="col">
                         <div className="card-equipo">
-                            <div className="img-placeholder">Foto</div>
-                            <h5 className="mb-0">Nombre Apellido</h5>
-                            <p className="text-muted">Desarrollador/a Full Stack</p>
+                            <div className="img-placeholder" aria-hidden="true">YC</div>
+                            <h5 className="mb-0">Yuler Campos</h5>
+                            <p className="text-muted">Desarrollador Full Stack</p>
                         </div>
                     </div>
                     <div className="col">
                         <div className="card-equipo">
-                            <div className="img-placeholder">Foto</div>
-                            <h5 className="mb-0">Nombre Apellido</h5>
-                            <p className="text-muted">Desarrollador/a Full Stack</p>
+                            <div className="img-placeholder" aria-hidden="true">MC</div>
+                            <h5 className="mb-0">Matias Caro</h5>
+                            <p className="text-muted">Desarrollador Full Stack</p>
                         </div>
                     </div>
                     <div className="col">
                         <div className="card-equipo">
-                            <div className="img-placeholder">Foto</div>
-                            <h5 className="mb-0">Nombre Apellido</h5>
-                            <p className="text-muted">Desarrollador/a Full Stack</p>
+                            <div className="img-placeholder" aria-hidden="true">MS</div>
+                            <h5 className="mb-0">Maria Jesus Silva</h5>
+                            <p className="text-muted">Desarrolladora Full Stack</p>
                         </div>
                     </div>
                 </div>

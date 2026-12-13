@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { listarProductos } from '../services/productoService';
 import { listarUsuarios } from '../services/usuarioService';
 import { listarBoletas } from '../services/boletaService';
-import { formatoFecha, formatoPrecio } from '../services/formato';
+import { formatoFecha, formatoPrecio, enStockCritico } from '../services/formato';
 import { ROLES } from '../services/roles';
 import { PATHS } from '../routes/paths';
 
@@ -35,7 +35,7 @@ function AdminPanel() {
 
     const { datos, cargando, error, recargar } = useApi(() => cargarResumen(esAdmin), [esAdmin]);
 
-    const stockCritico = datos?.productos.filter((p) => p.stock <= p.stockCritico) ?? [];
+    const stockCritico = datos?.productos.filter(enStockCritico) ?? [];
     const totalVentas = datos?.boletas.reduce((s, b) => s + b.total, 0) ?? 0;
 
     return (

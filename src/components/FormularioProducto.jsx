@@ -55,6 +55,7 @@ function FormularioProducto({ valoresIniciales = PRODUCTO_VACIO, categorias = []
                 onChange={handleChange}
                 type={props.type ?? 'text'}
                 min={props.type === 'number' ? 0 : undefined}
+                step={props.type === 'number' ? 1 : undefined}
                 maxLength={props.maxLength}
             />
             {errores[name] && <div className="invalid-feedback">{errores[name]}</div>}
@@ -66,12 +67,12 @@ function FormularioProducto({ valoresIniciales = PRODUCTO_VACIO, categorias = []
             {alerta && <div className="alert alert-danger" role="alert">{alerta}</div>}
 
             <div className="row">
-                {campo('codigo', 'Código', { maxLength: 50 })}
-                {campo('producto', 'Nombre del Producto', { maxLength: 50 })}
-                {campo('precio', 'Precio del Producto', { type: 'number' })}
-                {campo('marca', 'Marca del producto')}
+                {campo('codigo', 'Código (mínimo 3 caracteres)', { maxLength: 50 })}
+                {campo('producto', 'Nombre del Producto', { maxLength: 100 })}
+                {campo('precio', 'Precio del Producto (CLP)', { type: 'number' })}
+                {campo('marca', 'Marca del producto', { maxLength: 100 })}
                 {campo('stock', 'Stock', { type: 'number' })}
-                {campo('stockCritico', 'Stock crítico', { type: 'number' })}
+                {campo('stockCritico', 'Stock crítico (opcional)', { type: 'number' })}
 
                 <div className="col-md-12 mb-3">
                     <label htmlFor="producto-categoriaId" className="form-label">Categoría</label>
@@ -99,13 +100,13 @@ function FormularioProducto({ valoresIniciales = PRODUCTO_VACIO, categorias = []
                 {form.oferta && campo('precioOferta', 'Precio de oferta', { type: 'number' })}
 
                 <div className="col-md-12 mb-3">
-                    <label htmlFor="producto-descripcion" className="form-label">Descripción</label>
+                    <label htmlFor="producto-descripcion" className="form-label">Descripción (opcional, máximo 500 caracteres)</label>
                     <textarea
                         id="producto-descripcion"
                         name="descripcion"
                         className={`form-control ${errores.descripcion ? 'is-invalid' : ''}`}
-                        rows="2"
-                        maxLength={300}
+                        rows="3"
+                        maxLength={500}
                         value={form.descripcion}
                         onChange={handleChange}
                     />
@@ -113,7 +114,7 @@ function FormularioProducto({ valoresIniciales = PRODUCTO_VACIO, categorias = []
                 </div>
 
                 <div className="col-md-8 mb-4">
-                    <label htmlFor="producto-urlFoto" className="form-label">Imagen del producto</label>
+                    <label htmlFor="producto-urlFoto" className="form-label">Imagen del producto (opcional)</label>
                     <input
                         id="producto-urlFoto"
                         name="urlFoto"

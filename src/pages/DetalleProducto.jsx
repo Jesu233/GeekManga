@@ -3,7 +3,7 @@ import { useCarrito } from '../context/CarritoContext';
 import EstadoCarga from '../components/EstadoCarga';
 import { useApi } from '../hooks/useApi';
 import { buscarProducto } from '../services/productoService';
-import { formatoPrecio, imagenProducto, nombreCategoria, precioVigente } from '../services/formato';
+import { formatoPrecio, imagenProducto, nombreCategoria, precioVigente, enStockCritico } from '../services/formato';
 
 function DetalleProducto() {
     const { id } = useParams();
@@ -89,7 +89,7 @@ function DetalleProducto() {
 
                     <p className="mb-4">
                         <strong>Stock disponible:</strong> {producto.stock} unidades
-                        {producto.stock > 0 && producto.stock <= producto.stockCritico && (
+                        {producto.stock > 0 && enStockCritico(producto) && (
                             <span className="badge bg-warning text-dark ms-2">¡Últimas unidades!</span>
                         )}
                     </p>

@@ -25,14 +25,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>3/3</span>
+                <span class='fraction'>5/5</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>2/2</span>
+                <span class='fraction'>10/10</span>
             </div>
         
             
@@ -46,7 +46,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>3/3</span>
+                <span class='fraction'>5/5</span>
             </div>
         
             
@@ -116,13 +116,45 @@
 <a name='L51'></a><a href='#L51'>51</a>
 <a name='L52'></a><a href='#L52'>52</a>
 <a name='L53'></a><a href='#L53'>53</a>
-<a name='L54'></a><a href='#L54'>54</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -169,28 +201,38 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Link } from 'react-router';
 import { useCarrito } from '../context/CarritoContext';
+import { formatoPrecio, imagenProducto, nombreCategoria, precioVigente } from '../services/formato';
+import { PATHS } from '../routes/paths';
 &nbsp;
 function TarjetaProducto({ producto }) {
     const { agregarAlCarrito } = useCarrito();
+    const agotado = producto.stock === 0;
+    const enOferta = producto.oferta &amp;&amp; producto.precioOferta != null;
 &nbsp;
     return (
         &lt;div className="col"&gt;
-            &lt;div className="card h-100 shadow-sm"&gt;
-                &lt;img 
-                    src={producto.foto} 
-                    className="card-img-top" 
-                    alt={producto.producto} 
+            &lt;div className="card h-100 shadow-sm position-relative"&gt;
+                {enOferta &amp;&amp; (
+                    &lt;span className="badge bg-danger position-absolute top-0 end-0 m-2" style={{ zIndex: 1 }}&gt;
+                        OFERTA
+                    &lt;/span&gt;
+                )}
+                &lt;img
+                    src={imagenProducto(producto)}
+                    className="card-img-top"
+                    alt={producto.producto}
                     style={{ objectFit: 'cover', height: '250px' }}
                 /&gt;
                 &lt;div className="card-body d-flex flex-column"&gt;
                     &lt;span className="badge bg-secondary mb-2 align-self-start"&gt;
-                        {producto.categoria}
+                        {nombreCategoria(producto)}
                     &lt;/span&gt;
 &nbsp;
-                    
-                    {producto.stock === 0 &amp;&amp; (
+                    {agotado &amp;&amp; (
                         &lt;span className="badge bg-danger mb-2 align-self-start"&gt;
                             Agotado
                         &lt;/span&gt;
@@ -200,18 +242,26 @@ function TarjetaProducto({ producto }) {
                     &lt;p className="card-text text-muted mb-2" style={{ fontSize: '0.9rem' }}&gt;
                         {producto.marca}
                     &lt;/p&gt;
-                    
-                    &lt;h6 className="fw-bold mb-3"&gt;
-                        ${producto.precio.toLocaleString('es-CL')}
-                    &lt;/h6&gt;
-                    
+&nbsp;
+                    &lt;div className="mb-3"&gt;
+                        {enOferta &amp;&amp; (
+                            &lt;small className="text-muted text-decoration-line-through d-block"&gt;
+                                {formatoPrecio(producto.precio)}
+                            &lt;/small&gt;
+                        )}
+                        &lt;h6 className={`fw-bold mb-0 ${enOferta ? 'text-danger' : ''}`}&gt;
+                            {formatoPrecio(precioVigente(producto))}
+                        &lt;/h6&gt;
+                    &lt;/div&gt;
+&nbsp;
                     &lt;div className="mt-auto d-flex gap-2"&gt;
-                        &lt;Link to={`/productos/${producto.id}`} className="btn btn-outline-dark w-100"&gt;
+                        &lt;Link to={PATHS.PRODUCTO_DETALLE(producto.id)} className="btn btn-outline-dark w-100"&gt;
                             Ver más
                         &lt;/Link&gt;
-                        &lt;button 
+                        &lt;button
                             className="btn btn-warning w-100"
                             onClick={() =&gt; agregarAlCarrito(producto)}
+                            disabled={agotado}
                         &gt;
                             Agregar
                         &lt;/button&gt;
@@ -222,14 +272,15 @@ function TarjetaProducto({ producto }) {
     );
 }
 &nbsp;
-export default TarjetaProducto;</pre></td></tr></table></pre>
+export default TarjetaProducto;
+&nbsp;</pre></td></tr></table></pre>
 
                 <div class='push'></div><!-- for sticky footer -->
             </div><!-- /wrapper -->
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-10-30T23:32:24.866Z
+                at 2026-12-13T23:25:55.611Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

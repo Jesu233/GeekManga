@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/1</span>
+                <span class='fraction'>3/3</span>
             </div>
         
             
@@ -37,16 +37,16 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/1</span>
+                <span class='fraction'>1/1</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/1</span>
+                <span class='fraction'>3/3</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -132,7 +132,23 @@
 <a name='L67'></a><a href='#L67'>67</a>
 <a name='L68'></a><a href='#L68'>68</a>
 <a name='L69'></a><a href='#L69'>69</a>
-<a name='L70'></a><a href='#L70'>70</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -159,7 +175,23 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -204,39 +236,48 @@
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { BrowserRouter, Routes, Route } from 'react-router';
 import Encabezado from './components/Encabezado';
 import PiePagina from './components/PiePagina';
+import RutaProtegida from './components/RutaProtegida';
 import Home from './pages/Home';
 import Productos from './pages/Productos';
 import DetalleProducto from './pages/DetalleProducto';
 import Nosotros from './pages/Nosotros';
 import Carrito from './pages/Carrito';
-import Blogs from './pages/Blogs'; 
+import Blogs from './pages/Blogs';
 import Contacto from './pages/Contacto';
 import CategoriaDetalle from './pages/CategoriaDetalle';
 import Categorias from './pages/Categorias';
 import Ofertas from './pages/Ofertas';
 import Pago from './pages/Pago';
 import PagoExitoso from './pages/PagoExitoso';
-import PagoError from './pages/PagoError'; 
+import PagoError from './pages/PagoError';
+import MisCompras from './pages/MisCompras';
 import { PATHS } from './routes/paths';
+import { ROLES } from './services/roles';
 import Login from './pages/Login';
 import AdminAgregarProducto from './pages/AdminAgregarProducto';
 import AdminPanel from './pages/AdminPanel';
 import AdminListadoProductos from './pages/AdminListadoProductos';
 import Registro from './pages/Registro';
 import DetalleBlog from './pages/DetalleBlog';
-import AdminUsuarios from './pages/AdministrarUsuarios'; 
+import AdminUsuarios from './pages/AdministrarUsuarios';
 import AdminEditarProducto from './pages/AdminEditarProducto';
+import AdminBoletas from './pages/AdminBoletas';
 &nbsp;
-function <span class="fstat-no" title="function not covered" >App() {</span>
-<span class="cstat-no" title="statement not covered" >    return (</span>
+// Quién puede entrar a cada sección del panel
+const STAFF = [ROLES.ADMIN, ROLES.VENDEDOR];
+const SOLO_ADMIN = [ROLES.ADMIN];
+&nbsp;
+function App() {
+    return (
         &lt;BrowserRouter&gt;
             {/* 👇 1. Este div envuelve la tienda. Tiene "bg-white" para que se vea blanca */}
             &lt;div className="bg-white d-flex flex-column flex-grow-1"&gt;
                 &lt;Encabezado /&gt;
-                
+&nbsp;
                 {/* 👇 2. Este div hace que el contenido empuje al footer hacia abajo */}
                 &lt;div className="flex-grow-1"&gt;
                     &lt;Routes&gt;
+                        {/* Rutas públicas */}
                         &lt;Route path={PATHS.HOME} element={&lt;Home/&gt;}/&gt;
                         &lt;Route path={PATHS.BLOGS} element={&lt;Blogs/&gt;} /&gt;
                         &lt;Route path={PATHS.PRODUCTOS} element={&lt;Productos/&gt;} /&gt;
@@ -244,22 +285,28 @@ function <span class="fstat-no" title="function not covered" >App() {</span>
                         &lt;Route path={PATHS.PRODUCTOS_ROUTE} element={&lt;DetalleProducto/&gt;} /&gt;
                         &lt;Route path={PATHS.OFERTAS} element={&lt;Ofertas/&gt;} /&gt;
                         &lt;Route path={PATHS.CATEGORIAS} element={&lt;Categorias/&gt;} /&gt;
-                        &lt;Route path="/categorias/:nombre" element={&lt;CategoriaDetalle/&gt;} /&gt;
-                        &lt;Route path={PATHS.NOSOTROS} element={&lt;Nosotros/&gt;} /&gt; 
+                        &lt;Route path={PATHS.CATEGORIA_DETALLE_ROUTE} element={&lt;CategoriaDetalle/&gt;} /&gt;
+                        &lt;Route path={PATHS.NOSOTROS} element={&lt;Nosotros/&gt;} /&gt;
                         &lt;Route path={PATHS.CARRITO} element={&lt;Carrito/&gt;}/&gt;
-                        &lt;Route path={PATHS.PAGO} element={&lt;Pago /&gt;} /&gt;
-                        &lt;Route path={PATHS.PAGO_EXITOSO} element={&lt;PagoExitoso /&gt;} /&gt;
-                        &lt;Route path={PATHS.PAGO_ERROR} element={&lt;PagoError /&gt;} /&gt;
                         &lt;Route path={PATHS.LOGIN} element={&lt;Login/&gt;}/&gt;
-                        &lt;Route path="/admin/editar-producto/:id" element={&lt;AdminEditarProducto/&gt;}/&gt;
-                        {/* RUTAS DE ADMIN (ellas tienen su propio fondo oscuro internamente) */}
-                        &lt;Route path="/admin" element={&lt;AdminPanel/&gt;}/&gt;
-                        &lt;Route path="/admin/agregar-producto" element={&lt;AdminAgregarProducto/&gt;}/&gt;
-                        &lt;Route path="/admin/listado" element={&lt;AdminListadoProductos/&gt;}/&gt;
-                        &lt;Route path="/admin/usuarios" element={&lt;AdminUsuarios/&gt;}/&gt;
-                        
                         &lt;Route path={PATHS.REGISTRARSE} element={&lt;Registro/&gt;}/&gt;
                         &lt;Route path="/blog/:id" element={&lt;DetalleBlog/&gt;}/&gt;
+&nbsp;
+                        {/* Requieren sesión iniciada (cualquier rol) */}
+                        &lt;Route path={PATHS.PAGO} element={&lt;RutaProtegida&gt;&lt;Pago /&gt;&lt;/RutaProtegida&gt;} /&gt;
+                        &lt;Route path={PATHS.PAGO_EXITOSO} element={&lt;RutaProtegida&gt;&lt;PagoExitoso /&gt;&lt;/RutaProtegida&gt;} /&gt;
+                        &lt;Route path={PATHS.PAGO_ERROR} element={&lt;PagoError /&gt;} /&gt;
+                        &lt;Route path={PATHS.MIS_COMPRAS} element={&lt;RutaProtegida&gt;&lt;MisCompras /&gt;&lt;/RutaProtegida&gt;} /&gt;
+&nbsp;
+                        {/* Panel de administración: ADMIN y VENDEDOR */}
+                        &lt;Route path={PATHS.ADMIN} element={&lt;RutaProtegida roles={STAFF}&gt;&lt;AdminPanel/&gt;&lt;/RutaProtegida&gt;}/&gt;
+                        &lt;Route path={PATHS.ADMIN_LISTADO} element={&lt;RutaProtegida roles={STAFF}&gt;&lt;AdminListadoProductos/&gt;&lt;/RutaProtegida&gt;}/&gt;
+                        &lt;Route path={PATHS.ADMIN_BOLETAS} element={&lt;RutaProtegida roles={STAFF}&gt;&lt;AdminBoletas/&gt;&lt;/RutaProtegida&gt;}/&gt;
+&nbsp;
+                        {/* Solo ADMIN */}
+                        &lt;Route path={PATHS.ADMIN_AGREGAR_PRODUCTO} element={&lt;RutaProtegida roles={SOLO_ADMIN}&gt;&lt;AdminAgregarProducto/&gt;&lt;/RutaProtegida&gt;}/&gt;
+                        &lt;Route path={PATHS.ADMIN_EDITAR_PRODUCTO_ROUTE} element={&lt;RutaProtegida roles={SOLO_ADMIN}&gt;&lt;AdminEditarProducto/&gt;&lt;/RutaProtegida&gt;}/&gt;
+                        &lt;Route path={PATHS.ADMIN_USUARIOS} element={&lt;RutaProtegida roles={SOLO_ADMIN}&gt;&lt;AdminUsuarios/&gt;&lt;/RutaProtegida&gt;}/&gt;
                     &lt;/Routes&gt;
                 &lt;/div&gt;
             &lt;/div&gt;
@@ -270,14 +317,15 @@ function <span class="fstat-no" title="function not covered" >App() {</span>
     );
 }
 &nbsp;
-export default App;</pre></td></tr></table></pre>
+export default App;
+&nbsp;</pre></td></tr></table></pre>
 
                 <div class='push'></div><!-- for sticky footer -->
             </div><!-- /wrapper -->
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-10-30T23:32:24.866Z
+                at 2026-12-13T23:25:55.611Z
             </div>
         <script src="../prettify.js"></script>
         <script>

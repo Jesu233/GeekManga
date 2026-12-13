@@ -34,8 +34,10 @@ const boleta = {
     detalles: [{ id: 1, cantidad: 2, precioUnitario: 12990, subtotal: 25980, producto: { id: 1, producto: 'One Piece - Tomo 1' } }],
 };
 const usuarios = [
-    { usuarioId: 1, nombre: 'Administrador', apellidos: 'GeekManga', run: '11111111-1', correo: 'admin@gmail.com', tipoUsuario: 'ADMIN' },
-    { usuarioId: 3, nombre: 'Cliente', apellidos: 'Demo', run: '33333333-3', correo: 'cliente@gmail.com', tipoUsuario: 'USER' },
+    { usuarioId: 1, nombre: 'Administrador', apellidos: 'GeekManga', run: '111111111', correo: 'admin@gmail.com', tipoUsuario: 'ADMIN',
+      region: 'Región Metropolitana de Santiago', comuna: 'Santiago', direccion: 'Av. Providencia 1234' },
+    { usuarioId: 3, nombre: 'Cliente', apellidos: 'Demo', run: '333333333', correo: 'cliente@gmail.com', tipoUsuario: 'USER',
+      region: 'Región Metropolitana de Santiago', comuna: 'Santiago', direccion: 'San Diego 456' },
 ];
 
 const comoRol = (rol) => useAuth.mockReturnValue({
@@ -100,6 +102,22 @@ describe('AdminListadoProductos', () => {
         expect(await screen.findByText('Producto eliminado.')).toBeInTheDocument();
     });
 
+    it('VENDEDOR puede ver el detalle de un producto', async () => {
+        const user = userEvent.setup();
+        comoRol('VENDEDOR');
+        renderEn('/admin/listado', '/admin/listado', <AdminListadoProductos />);
+
+        const fila = (await screen.findByText('One Piece - Tomo 1')).closest('tr');
+        await user.click(within(fila).getByRole('button', { name: 'Ver detalle' }));
+
+        const detalle = screen.getByLabelText('Detalle de One Piece - Tomo 1');
+        expect(detalle).toHaveTextContent('Clásico');
+        expect(detalle).toHaveTextContent('Shueisha');
+        expect(detalle).toHaveTextContent('12 / 5');
+        await user.click(within(fila).getByRole('button', { name: 'Ocultar' }));
+        expect(screen.queryByLabelText('Detalle de One Piece - Tomo 1')).not.toBeInTheDocument();
+    });
+
     it('VENDEDOR ve el listado sin botones de edición', async () => {
         comoRol('VENDEDOR');
         renderEn('/admin/listado', '/admin/listado', <AdminListadoProductos />);
@@ -118,7 +136,7 @@ describe('AdminAgregarProducto', () => {
 
         await user.click(await screen.findByRole('button', { name: 'Subir producto' }));
 
-        expect(screen.getByText('El código es obligatorio')).toBeInTheDocument();
+        expect(screen.getByText('Código: campo obligatorio')).toBeInTheDocument();
         expect(screen.getByText('Selecciona una categoría', { selector: '.invalid-feedback' })).toBeInTheDocument();
         expect(productoService.crearProducto).not.toHaveBeenCalled();
     });
@@ -129,12 +147,12 @@ describe('AdminAgregarProducto', () => {
         productoService.crearProducto.mockImplementation(async (p) => ({ ...p, id: 9 }));
         renderEn('/admin/agregar-producto', '/admin/agregar-producto', <AdminAgregarProducto />);
 
-        await user.type(await screen.findByLabelText('Código'), 'F002');
+        await user.type(await screen.findByLabelText('Código (mínimo 3 caracteres)'), 'F002');
         await user.type(screen.getByLabelText('Nombre del Producto'), 'Figura Goku');
-        await user.type(screen.getByLabelText('Precio del Producto'), '29990');
+        await user.type(screen.getByLabelText('Precio del Producto (CLP)'), '29990');
         await user.type(screen.getByLabelText('Marca del producto'), 'Bandai');
         await user.type(screen.getByLabelText('Stock'), '4');
-        await user.type(screen.getByLabelText('Stock crítico'), '1');
+        await user.type(screen.getByLabelText('Stock crítico (opcional)'), '1');
         await user.selectOptions(screen.getByLabelText('Categoría'), '2');
         await user.click(screen.getByLabelText('Producto en oferta'));
         await user.type(screen.getByLabelText('Precio de oferta'), '24990');
@@ -151,7 +169,7 @@ describe('AdminAgregarProducto', () => {
         comoRol('ADMIN');
         renderEn('/admin/agregar-producto', '/admin/agregar-producto', <AdminAgregarProducto />);
 
-        await user.type(await screen.findByLabelText('Precio del Producto'), '1000');
+        await user.type(await screen.findByLabelText('Precio del Producto (CLP)'), '1000');
         await user.click(screen.getByLabelText('Producto en oferta'));
         await user.type(screen.getByLabelText('Precio de oferta'), '2000');
         await user.click(screen.getByRole('button', { name: 'Subir producto' }));
@@ -165,16 +183,30 @@ describe('AdminAgregarProducto', () => {
         productoService.crearProducto.mockRejectedValue({ response: { status: 409, data: { mensaje: 'Ya existe un producto con el código M001' } } });
         renderEn('/admin/agregar-producto', '/admin/agregar-producto', <AdminAgregarProducto />);
 
-        await user.type(await screen.findByLabelText('Código'), 'M001');
+        await user.type(await screen.findByLabelText('Código (mínimo 3 caracteres)'), 'M001');
         await user.type(screen.getByLabelText('Nombre del Producto'), 'Repetido');
-        await user.type(screen.getByLabelText('Precio del Producto'), '1000');
+        await user.type(screen.getByLabelText('Precio del Producto (CLP)'), '1000');
         await user.type(screen.getByLabelText('Marca del producto'), 'X');
         await user.type(screen.getByLabelText('Stock'), '1');
-        await user.type(screen.getByLabelText('Stock crítico'), '1');
+        await user.type(screen.getByLabelText('Stock crítico (opcional)'), '1');
         await user.selectOptions(screen.getByLabelText('Categoría'), '1');
         await user.click(screen.getByRole('button', { name: 'Subir producto' }));
 
         expect(await screen.findByText('Ya existe un producto con el código M001')).toBeInTheDocument();
+    });
+
+    it('aplica las reglas del producto: código de 3+ caracteres y números enteros', async () => {
+        const user = userEvent.setup();
+        comoRol('ADMIN');
+        renderEn('/admin/agregar-producto', '/admin/agregar-producto', <AdminAgregarProducto />);
+
+        await user.type(await screen.findByLabelText('Código (mínimo 3 caracteres)'), 'AB');
+        await user.type(screen.getByLabelText('Stock'), '-1');
+        await user.click(screen.getByRole('button', { name: 'Subir producto' }));
+
+        expect(screen.getByText('Código: mínimo 3 caracteres')).toBeInTheDocument();
+        expect(screen.getByText('Stock: no puede ser negativo')).toBeInTheDocument();
+        expect(productoService.crearProducto).not.toHaveBeenCalled();
     });
 
     it('crea categorías', async () => {
@@ -226,16 +258,37 @@ describe('AdministrarUsuarios', () => {
         renderEn('/admin/usuarios', '/admin/usuarios', <AdminUsuarios />);
 
         await user.type(await screen.findByLabelText('Nombre'), 'Vale');
-        await user.type(screen.getByLabelText('RUN'), '22222222-2');
+        await user.type(screen.getByLabelText('Apellidos'), 'Rojas');
+        await user.type(screen.getByLabelText('RUN'), '222222222');
         await user.type(screen.getByLabelText('Correo'), 'Vale@Gmail.com');
+        await user.selectOptions(screen.getByLabelText('Región'), 'Región del Biobío');
+        await user.selectOptions(screen.getByLabelText('Comuna'), 'Concepción');
+        await user.type(screen.getByLabelText('Dirección'), 'Barros Arana 100');
         await user.type(screen.getByLabelText('Contraseña'), 'vale123');
         await user.selectOptions(screen.getByLabelText('Tipo de usuario'), 'VENDEDOR');
         await user.click(screen.getByRole('button', { name: 'Guardar usuario' }));
 
         expect(usuarioService.crearUsuario).toHaveBeenCalledWith(expect.objectContaining({
             correo: 'vale@gmail.com', tipoUsuario: 'VENDEDOR', password: 'vale123',
+            run: '222222222', region: 'Región del Biobío', comuna: 'Concepción',
         }));
         expect(await screen.findByText('Usuario creado.')).toBeInTheDocument();
+    });
+
+    it('valida RUN, dominio del correo y contraseña antes de crear', async () => {
+        const user = userEvent.setup();
+        comoRol('ADMIN');
+        renderEn('/admin/usuarios', '/admin/usuarios', <AdminUsuarios />);
+
+        await user.type(await screen.findByLabelText('RUN'), '22222222-2');
+        await user.type(screen.getByLabelText('Correo'), 'vale@yahoo.com');
+        await user.type(screen.getByLabelText('Contraseña'), 'abc');
+        await user.click(screen.getByRole('button', { name: 'Guardar usuario' }));
+
+        expect(screen.getByText('Escribe el RUN sin puntos ni guion (ej. 123456785)')).toBeInTheDocument();
+        expect(screen.getByText(/solo se aceptan correos @duoc\.cl/i)).toBeInTheDocument();
+        expect(screen.getByText('La contraseña debe tener entre 4 y 10 caracteres')).toBeInTheDocument();
+        expect(usuarioService.crearUsuario).not.toHaveBeenCalled();
     });
 
     it('edita un usuario sin obligar a cambiar la contraseña', async () => {

@@ -33,6 +33,20 @@ describe('Páginas estáticas', () => {
         expect(container.querySelector('main')).toBeInTheDocument();
     });
 
+    it('Nosotros incluye el video de YouTube embebido', () => {
+        conRouter(<Nosotros />);
+        const video = screen.getByTitle(/naruto shippuden opening 16/i);
+        expect(video.tagName).toBe('IFRAME');
+        expect(video).toHaveAttribute('src', 'https://www.youtube.com/embed/zVgKnfN9i34');
+    });
+
+    it('Nosotros muestra a los integrantes del equipo', () => {
+        conRouter(<Nosotros />);
+        for (const nombre of ['Yuler Campos', 'Matias Caro', 'Maria Jesus Silva']) {
+            expect(screen.getByRole('heading', { name: nombre })).toBeInTheDocument();
+        }
+    });
+
     it('Blogs y su detalle se renderizan', () => {
         conRouter(<Blogs />);
         expect(screen.getAllByRole('link').length).toBeGreaterThan(0);
@@ -50,6 +64,31 @@ describe('Páginas estáticas', () => {
     it('Contacto muestra su formulario', () => {
         const { container } = conRouter(<Contacto />);
         expect(container.querySelector('form')).toBeInTheDocument();
+    });
+
+    it('Contacto valida nombre, dominio del correo y mensaje', async () => {
+        const user = userEvent.setup();
+        conRouter(<Contacto />);
+
+        await user.type(screen.getByLabelText('Correo (opcional)'), 'ana@hotmail.com');
+        await user.click(screen.getByRole('button', { name: 'Enviar mensaje' }));
+
+        expect(screen.getByRole('alert')).toHaveTextContent('Revisa los campos marcados en rojo.');
+        expect(screen.getByText('Nombre: campo obligatorio')).toBeInTheDocument();
+        expect(screen.getByText(/solo se aceptan correos @duoc\.cl/i)).toBeInTheDocument();
+        expect(screen.getByText('Mensaje: campo obligatorio')).toBeInTheDocument();
+    });
+
+    it('Contacto acepta un mensaje válido y limpia el formulario', async () => {
+        const user = userEvent.setup();
+        conRouter(<Contacto />);
+
+        await user.type(screen.getByLabelText('Nombre completo'), 'Ana Pérez');
+        await user.type(screen.getByLabelText('Mensaje'), '¿Cuándo llega el tomo 2?');
+        await user.click(screen.getByRole('button', { name: 'Enviar mensaje' }));
+
+        expect(screen.getByRole('status')).toHaveTextContent('¡Mensaje enviado con éxito!');
+        expect(screen.getByLabelText('Nombre completo')).toHaveValue('');
     });
 
     it('PagoError muestra el mensaje recibido', async () => {
