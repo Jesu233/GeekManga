@@ -23,28 +23,6 @@ function Nosotros() {
                 </p>
             </section>
 
-            <section className="row g-4 mb-5">
-                <div className="col-md-4">
-                    <h3>Nuestra misión</h3>
-                    <p>Acercar el mundo del manga y la cultura geek a Chile, ofreciendo productos
-                        originales, atención cercana y una experiencia de compra simple y confiable.</p>
-                </div>
-                <div className="col-md-4">
-                    <h3>Nuestra visión</h3>
-                    <p>Ser la tienda online de referencia para la comunidad geek y otaku
-                        de Latinoamérica, ampliando constantemente nuestro catálogo y servicios.</p>
-                </div>
-                <div className="col-md-4">
-                    <h3>Nuestros valores</h3>
-                    <ul>
-                        <li>Pasión por la cultura geek y el manga</li>
-                        <li>Honestidad con nuestros clientes</li>
-                        <li>Cercanía con la comunidad</li>
-                        <li>Mejora continua de la plataforma</li>
-                    </ul>
-                </div>
-            </section>
-
             <section className="mb-5">
                 <h2 className="text-center mb-4">Lo que nos inspira</h2>
                 <div className="mx-auto" style={{ maxWidth: '800px' }}>
@@ -65,27 +43,23 @@ function Nosotros() {
             <section>
                 <h2 className="text-center mb-4">El equipo de desarrollo</h2>
                 <p className="text-center text-muted mb-4">
-                    Geek&Manga es un proyecto desarrollado por estudiantes de Duoc UC
-                    para el ramo de Desarrollo Full Stack.
+                    Geek&Manga es un proyecto desarrollado por estudiantes de Duoc UC.
                 </p>
                 <div className="row row-cols-1 row-cols-md-3 g-4">
                     <div className="col">
                         <div className="card-equipo">
-                            <div className="img-placeholder" aria-hidden="true">YC</div>
                             <h5 className="mb-0">Yuler Campos</h5>
                             <p className="text-muted">Desarrollador Full Stack</p>
                         </div>
                     </div>
                     <div className="col">
                         <div className="card-equipo">
-                            <div className="img-placeholder" aria-hidden="true">MC</div>
                             <h5 className="mb-0">Matias Caro</h5>
                             <p className="text-muted">Desarrollador Full Stack</p>
                         </div>
                     </div>
                     <div className="col">
                         <div className="card-equipo">
-                            <div className="img-placeholder" aria-hidden="true">MS</div>
                             <h5 className="mb-0">Maria Jesus Silva</h5>
                             <p className="text-muted">Desarrolladora Full Stack</p>
                         </div>
